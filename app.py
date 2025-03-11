@@ -1,17 +1,22 @@
 from flask import Flask
 from flask_migrate import Migrate
 from controllers.database import db
+from controllers.auth import auth_bp
+from models import model  
 
 
 def create_app():
-    app = Flask(__name__, instance_relative_config=True)
-    app.debug = True
+    app = Flask(__name__)
+    app.secret_key = "super-secret"  
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///quiz.sqlite3"
     db.init_app(app)
     Migrate(app, db)
 
-    # Import models after db init
-    from models import model
+    app.register_blueprint(auth_bp)
+
+    # Create Admin if not exists
+    with app.app_context():
+        model.create_admin_user()
 
     return app
 

@@ -77,3 +77,18 @@ class Score(db.Model):
 
     def __repr__(self):
         return f"<Score {self.score} for User {self.user_id} on Quiz {self.quiz_id}>"
+    
+def create_admin_user():
+    from controllers.database import db
+    from models.model import User
+
+    admin = User.query.filter_by(username="admin@example.com").first()
+    if not admin:
+        new_admin = User(
+            username="admin@example.com",
+            password="adminpass",  # You should hash this
+            full_name="Admin",
+            is_admin=True,
+        )
+        db.session.add(new_admin)
+        db.session.commit()
