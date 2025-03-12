@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Quiz</title>
+</head>
+<body>
+    <h2>Create Quiz under Chapter "{{ chapter.name }}"</h2>
+    <form method="POST">
+        <label>Name:</label><br>
+        <input type="text" name="name" required><br><br>
+
+        <label>Date (YYYY-MM-DD):</label><br>
+        <input type="date" name="date"><br><br>
+
+        <label>Duration (minutes):</label><br>
+        <input type="number" name="duration"><br><br>
+
+        <button type="submit">Create Quiz</button>
+    </form>
+    <a href="{{ url_for('quiz.quiz_list', chapter_id=chapter.id) }}">← Back to Quiz List</a>
+</body>
+</html>

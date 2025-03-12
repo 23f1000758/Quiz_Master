@@ -1,0 +1,17 @@
+<h2>Questions</h2>
+<a href="{{ url_for('question.create_question', quiz_id=quiz_id) }}">Add Question</a>
+<ul>
+  {% for q in questions %}
+    <li>
+      {{ q.question_text }} | Correct Option: {{ q.correct_option }}
+      <ul>
+        {% for opt in q.options %}
+          <li>{{ opt.option_text }}</li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('question.edit_question', id=q.id) }}">Edit</a>
+      <a href="{{ url_for('question.delete_question', id=q.id) }}">Delete</a>
+    </li>
+  {% endfor %}
+</ul>
+<a href="{{ url_for('quiz.quiz_list', chapter_id=questions[0].quiz.chapter_id if questions else 0) }}">← Back to Quizzes</a>

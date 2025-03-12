@@ -1,0 +1,11 @@
+<h2>Subjects</h2>
+<a href="{{ url_for('subject.create_subject') }}">Add Subject</a>
+<ul>
+  {% for sub in subjects %}
+    <li>
+      <a href="{{ url_for('chapter.chapter_list', subject_id=sub.id) }}">{{ sub.name }}</a> - {{ sub.description }}
+      <a href="{{ url_for('subject.edit_subject', id=sub.id) }}">Edit</a>
+      <a href="{{ url_for('subject.delete_subject', id=sub.id) }}">Delete</a>
+    </li>
+  {% endfor %}
+</ul>

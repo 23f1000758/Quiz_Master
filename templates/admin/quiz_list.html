@@ -1,0 +1,13 @@
+<h2>Quizzes</h2>
+<a href="{{ url_for('quiz.create_quiz', chapter_id=chapter.id) }}">Add Quiz</a>
+<ul>
+  {% for quiz in quizzes %}
+    <li>
+      {{ quiz.name }} | Date: {{ quiz.date.strftime("%Y-%m-%d") if quiz.date else '' }} | Duration: {{ quiz.duration }} mins
+      <a href="{{ url_for('quiz.edit_quiz', id=quiz.id) }}">Edit</a>
+      <a href="{{ url_for('quiz.delete_quiz', id=quiz.id) }}">Delete</a>
+      <a href="{{ url_for('question.question_list', quiz_id=quiz.id) }}">View Questions</a> <!-- 👈 ADD THIS LINE -->
+    </li>
+  {% endfor %}
+</ul>
+<a href="{{ url_for('chapter.chapter_list', subject_id=chapter.subject_id) }}">← Back to Chapters</a>

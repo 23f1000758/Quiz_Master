@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chapter List</title>
+</head>
+<body>
+    <h2>Chapters under "{{ subject.name }}"</h2>
+    <a href="{{ url_for('chapter.create_chapter', subject_id=subject.id) }}">Add Chapter</a>
+    <ul>
+        {% for chapter in chapters %}
+        <li>
+            {{ chapter.name }} - {{ chapter.description }}
+            <a href="{{ url_for('chapter.edit_chapter', id=chapter.id) }}">Edit</a>
+            <a href="{{ url_for('chapter.delete_chapter', id=chapter.id) }}">Delete</a>
+            |
+            <a href="{{ url_for('quiz.quiz_list', chapter_id=chapter.id) }}">View Quizzes</a>
+        </li>
+        {% endfor %}
+    </ul>
+    <a href="{{ url_for('subject.subject_list') }}">← Back to Subjects</a>
+</body>
+</html>

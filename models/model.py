@@ -1,13 +1,16 @@
 from controllers.database import db
+from datetime import datetime
+from flask_login import UserMixin
 
-class User(db.Model):
+
+class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
     full_name = db.Column(db.String(120))
     qualification = db.Column(db.String(120))
     date_of_birth = db.Column(db.Date)
-    is_admin = db.Column(db.Boolean, default=False) 
+    is_admin = db.Column(db.Boolean, default=False)
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -35,21 +38,22 @@ class Chapter(db.Model):
 
 class Quiz(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)  # ➕ Quiz name added
     chapter_id = db.Column(db.Integer, db.ForeignKey("chapter.id"), nullable=False)
-    date = db.Column(db.DateTime)
+    date = db.Column(db.DateTime, default=datetime.utcnow)
     duration = db.Column(db.Integer)  # Duration in minutes
+
     chapter = db.relationship("Chapter", backref=db.backref("quizzes", lazy=True))
 
     def __repr__(self):
-        return f"<Quiz {self.id}>"
-
+        return f"<Quiz {self.name}>"
 
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    chapter_id = db.Column(db.Integer, db.ForeignKey("chapter.id"), nullable=False)
+    quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.id"), nullable=False)
     question_text = db.Column(db.Text, nullable=False)
     correct_option = db.Column(db.Integer)
-    chapter = db.relationship("Chapter", backref=db.backref("questions", lazy=True))
+    quiz = db.relationship("Quiz", backref=db.backref("questions", lazy=True))
 
     def __repr__(self):
         return f"<Question {self.id}>"

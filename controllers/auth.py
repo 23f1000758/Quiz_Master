@@ -64,7 +64,7 @@ def admin_dashboard():
         return redirect(url_for("auth.login"))
     if not session.get("is_admin"):
         return redirect(url_for("auth.user_dashboard"))
-    return render_template("admin_dashboard.html")
+    return render_template("/admin/admin_dashboard.html")
 
 
 @auth_bp.route("/user-dashboard")
