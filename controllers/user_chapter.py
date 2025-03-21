@@ -100,7 +100,7 @@ def attempt_quiz(quiz_id, q_index):
 @user_bp.route("/quiz/<int:quiz_id>/submit", methods=["POST"])
 @login_required
 def quiz_submit(quiz_id):
-    quiz = Quiz.query.get_or_404(quiz_id)
+    # quiz = Quiz.query.get_or_404(quiz_id)
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
     correct = 0
 
@@ -109,7 +109,7 @@ def quiz_submit(quiz_id):
 
         if selected_option_id:
             selected_option_id = int(selected_option_id)
-            selected_option = Option.query.get(selected_option_id)
+            # selected_option = Option.query.get(selected_option_id)
 
             # Check if answer already exists to prevent duplicates (optional safety)
             existing_answer = UserAnswer.query.filter_by(
@@ -152,6 +152,42 @@ def quiz_submit(quiz_id):
 
 @user_bp.route("/quiz/<int:quiz_id>/result")
 @login_required
+def quiz_result(quiz_id):
+    quiz = Quiz.query.get_or_404(quiz_id)
+    questions = Question.query.filter_by(quiz_id=quiz.id).all()
+
+    user_answers = {}
+    correct_answers = {}
+    correct = 0
+
+    for question in questions:
+        # Fetch correct option using correct_option_id
+        correct_option = Option.query.get(question.correct_option_id)
+        correct_answers[question.id] = correct_option
+
+        # Fetch user's selected option
+        user_answer = UserAnswer.query.filter_by(
+            user_id=current_user.id, quiz_id=quiz.id, question_id=question.id
+        ).first()
+
+        if user_answer:
+            selected_option = Option.query.get(user_answer.selected_option_id)
+            user_answers[question.id] = selected_option
+            if selected_option and selected_option.id == question.correct_option_id:
+                correct += 1
+        else:
+            user_answers[question.id] = None
+
+    return render_template(
+        "User/quiz_result.html",
+        quiz=quiz,
+        questions=questions,
+        user_answers=user_answers,
+        correct_answers=correct_answers,
+        score=correct,
+        total=len(questions),
+    )
+
 
 @user_bp.route("/quiz/<int:quiz_id>/complete")
 @login_required

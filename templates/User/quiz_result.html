@@ -1,0 +1,51 @@
+{% block content %}
+<div class="container mt-4">
+    <h2>Quiz Result: {{ quiz.name }}</h2>
+    <p><strong>Score:</strong> {{ score }} / {{ total }}</p>
+
+    <hr>
+
+    <h4>Detailed Answers:</h4>
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Question</th>
+                <th>Correct Answer</th>
+                <th>Your Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for question in questions %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ question.question_text }}</td>
+
+                <!-- Correct Answer -->
+                <td>
+                    {% if correct_answers[question.id] %}
+                        {{ correct_answers[question.id].option_text }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <!-- User Answer -->
+                <td>
+                    {% if user_answers[question.id] %}
+                        {{ user_answers[question.id].option_text }}
+                        {% if user_answers[question.id].id == correct_answers[question.id].id %}
+                            <span class="text-success fw-bold ms-2">✔ Correct</span>
+                        {% else %}
+                            <span class="text-danger fw-bold ms-2">✘ Wrong</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-danger">Not Attempted</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
