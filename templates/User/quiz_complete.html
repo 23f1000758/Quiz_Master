@@ -1,0 +1,13 @@
+
+
+{% block content %}
+  <div class="container">
+    <h2>You've completed the quiz: {{ quiz.name }}</h2>
+    <p>Total Questions: {{ total_questions }}</p>
+    <p>Click below to submit your quiz.</p>
+
+    <form action="{{ url_for('user.quiz_submit', quiz_id=quiz.id) }}" method="post">
+      <button type="submit">Submit Quiz</button>
+    </form>
+  </div>
+{% endblock %}

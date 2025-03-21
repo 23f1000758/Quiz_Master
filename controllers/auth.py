@@ -1,8 +1,9 @@
-from flask import Blueprint, render_template, request, redirect, session, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_user, login_required, logout_user, current_user
 from controllers.database import db
-from models.model import User
-from werkzeug.security import generate_password_hash, check_password_hash
+from models.model import User, Subject
 from datetime import datetime
+
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -13,9 +14,9 @@ def register():
         password = request.form["password"]
         full_name = request.form["full_name"]
         qualification = request.form.get("qualification")
-        # dob = request.form.get("dob")
         date_of_birth_str = request.form["dob"]
         date_of_birth = datetime.strptime(date_of_birth_str, "%Y-%m-%d").date()
+
         existing = User.query.filter_by(username=username).first()
         if existing:
             flash("User already exists!")
@@ -23,10 +24,10 @@ def register():
 
         user = User(
             username=username,
-            password=password,
+            password=password,  # Note: store hashed password in production
             full_name=full_name,
             qualification=qualification,
-            date_of_birth=date_of_birth,  # <-- Now it's a proper Python date object
+            date_of_birth=date_of_birth,
             is_admin=False,
         )
         db.session.add(user)
@@ -42,12 +43,12 @@ def login():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
-        print(username , password)
         user = User.query.filter_by(username=username).first()
-        print(username , password ,user.password)
-        if user and user.password == password:
-            session["user_id"] = user.id
-            session["is_admin"] = user.is_admin
+
+        if (
+            user and user.password == password
+        ):  # Note: use password hashing in production
+            login_user(user)
             flash("Login successful!")
             if user.is_admin:
                 return redirect(url_for("auth.admin_dashboard"))
@@ -59,25 +60,41 @@ def login():
 
 
 @auth_bp.route("/admin-dashboard")
+@login_required
 def admin_dashboard():
-    if not session.get("user_id"):
-        return redirect(url_for("auth.login"))
-    if not session.get("is_admin"):
+    if not current_user.is_admin:
         return redirect(url_for("auth.user_dashboard"))
-    return render_template("/admin/admin_dashboard.html")
+    return render_template("admin/admin_dashboard.html")
 
 
 @auth_bp.route("/user-dashboard")
+@login_required
 def user_dashboard():
-    if not session.get("user_id"):
-        return redirect(url_for("auth.login"))
-    if session.get("is_admin"):
+    if current_user.is_admin:
         return redirect(url_for("auth.admin_dashboard"))
-    return render_template("user_dashboard.html")
+
+    subjects = Subject.query.all()
+    subject_data = []
+    for subject in subjects:
+        total_questions = 0
+        for chapter in subject.chapters:
+            for quiz in chapter.quizzes:
+                total_questions += len(quiz.questions)
+
+        subject_data.append(
+            {
+                "id": subject.id,
+                "name": subject.name,
+                "num_chapters": len(subject.chapters),
+                "total_questions": total_questions,
+            }
+        )
+    return render_template("User/user_dashboard.html", subject_data=subject_data)
 
 
 @auth_bp.route("/logout")
+@login_required
 def logout():
-    session.clear()
+    logout_user()
     flash("Logged out successfully.")
     return redirect(url_for("auth.login"))

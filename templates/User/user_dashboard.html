@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Dashboard</title>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    tr:hover {
+      background-color: #f5f5f5;
+    }
+    tr.clickable {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>User Dashboard</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Subject</th>
+        <th>Number of Chapters</th>
+        <th>Total Questions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for subject in subject_data %}
+        <tr class="clickable" onclick="window.location.href='/user/subjects/{{ subject.id }}/chapters'">
+          <td>{{ loop.index }}</td>
+          <td>{{ subject.name }}</td>
+          <td>{{ subject.num_chapters }}</td>
+          <td>{{ subject.total_questions }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chapters for {{ subject.name }}</title>
+    <style>
+        table {
+            width: 80%;
+            border-collapse: collapse;
+            margin: 20px auto;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #000;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align:center;">Chapters under {{ subject.name }}</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Chapter Name</th>
+                <th>No. of Quizzes</th>
+                <th>Total Questions</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chapter in chapters %}
+                <tr>
+                    <td>{{ chapter.name }}</td>
+                    <td>{{ chapter.quizzes|length }}</td>
+                    <td>
+                        {{
+                            chapter.quizzes | map(attribute='questions') | map('length') | sum
+                        }}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('user.chapter_quizzes', chapter_id=chapter.id) }}">
+                            View Quizzes
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="text-align:center;">
+        <a href="{{ url_for('auth.user_dashboard') }}">Back to Dashboard</a>
+    </div>
+</body>
+</html>

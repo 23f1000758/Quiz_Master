@@ -17,21 +17,31 @@ def question_list(quiz_id):
 def create_question(quiz_id):
     if request.method == "POST":
         question_text = request.form["question_text"]
-        correct_option = int(request.form["correct_option"])
+        correct_option_number = int(request.form["correct_option"])  # 1-based index
+        options_text = request.form.getlist("option_text")
 
-        question = Question(
-            question_text=question_text, correct_option=correct_option, quiz_id=quiz_id
-        )
+        # Create the question first
+        question = Question(question_text=question_text, quiz_id=quiz_id)
         db.session.add(question)
+        db.session.commit()  # To generate question.id
+
+        # Now add options
+        option_objects = []
+        for text in options_text:
+            if text.strip():
+                option = Option(option_text=text.strip(), question_id=question.id)
+                db.session.add(option)
+                option_objects.append(option)
+
         db.session.commit()
 
-        options = request.form.getlist("option_text")
-        for text in options:
-            if text.strip():
-                db.session.add(
-                    Option(option_text=text.strip(), question_id=question.id)
-                )
-        db.session.commit()
+        # Now update the question's correct_option_id
+        if 1 <= correct_option_number <= len(option_objects):
+            question.correct_option_id = option_objects[correct_option_number - 1].id
+            db.session.commit()
+        else:
+            flash("Invalid correct option number!")
+
         flash("Question added successfully!")
         return redirect(url_for("question.question_list", quiz_id=quiz_id))
     return render_template("admin/create_question.html", quiz_id=quiz_id)
