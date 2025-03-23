@@ -20,10 +20,32 @@
     tr.clickable {
       cursor: pointer;
     }
+    .top-links {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .top-links a {
+      text-decoration: none;
+      background-color: #4CAF50;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 5px;
+    }
   </style>
 </head>
 <body>
   <h1>User Dashboard</h1>
+
+  <div class="top-links">
+   <a href="{{ url_for('user_stats.user_performance', user_id=current_user.id) }}">📈 View Performance</a>
+
+
+    <form action="{{ url_for('user_search.user_search') }}" method="get" style="margin: 0;">
+      <input type="text" name="q" placeholder="Search subjects or quizzes..." value="{{ request.args.get('q', '') }}">
+      <button type="submit">Search</button>
+    </form>
+  </div>
 
   <table>
     <thead>
@@ -45,12 +67,6 @@
       {% endfor %}
     </tbody>
   </table>
-
-
-  <form action="{{ url_for('user_search.user_search') }}" method="get" style="text-align: right; margin-bottom: 10px;">
-    <input type="text" name="q" placeholder="Search subjects or quizzes..." value="{{ request.args.get('q', '') }}">
-    <button type="submit">Search</button>
-</form>
 
 </body>
 </html>

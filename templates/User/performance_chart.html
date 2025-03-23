@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Quiz Performance</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+        .chart-container {
+            margin-bottom: 40px;
+        }
+        canvas {
+            max-width: 900px;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+    <h2>📈 User Performance Dashboard</h2>
+
+<!-- Quiz Scores Chart -->
+<canvas id="quizChart"></canvas>
+<script>
+    const quizLabels = {{ quiz_chart_data | map(attribute='quiz') | list | tojson }};
+    const quizScores = {{ quiz_chart_data | map(attribute='score') | list | tojson }};
+
+    new Chart(document.getElementById('quizChart'), {
+        type: 'bar',
+        data: {
+            labels: quizLabels,
+            datasets: [{
+                label: 'Score per Quiz',
+                data: quizScores,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+            }]
+        }
+    });
+</script>
+
+<!-- Subject Average Scores Chart -->
+<canvas id="subjectChart"></canvas>
+<script>
+    const subjectLabels = {{ subject_chart_data | map(attribute='subject') | list | tojson }};
+    const subjectScores = {{ subject_chart_data | map(attribute='score') | list | tojson }};
+
+    new Chart(document.getElementById('subjectChart'), {
+        type: 'bar',
+        data: {
+            labels: subjectLabels,
+            datasets: [{
+                label: 'Average Score per Subject',
+                data: subjectScores,
+                backgroundColor: 'rgba(255, 99, 132, 0.6)',
+            }]
+        }
+    });
+</script>
+
+<!-- Performance Trend -->
+<canvas id="performanceTrendChart"></canvas>
+<script>
+    const trendDates = {{ performance_trend | map(attribute='date') | list | tojson }};
+    const trendScores = {{ performance_trend | map(attribute='score') | list | tojson }};
+
+    new Chart(document.getElementById('performanceTrendChart'), {
+        type: 'line',
+        data: {
+            labels: trendDates,
+            datasets: [{
+                label: 'Score Over Time',
+                data: trendScores,
+                fill: false,
+                borderColor: 'rgba(75, 192, 192, 1)',
+                tension: 0.3
+            }]
+        }
+    });
+</script>
+
+<!-- Attempts per Subject -->
+<canvas id="attemptsChart"></canvas>
+<script>
+    const attemptsLabels = {{ attempts_per_subject | map(attribute='subject') | list | tojson }};
+    const attemptsCounts = {{ attempts_per_subject | map(attribute='count') | list | tojson }};
+
+    new Chart(document.getElementById('attemptsChart'), {
+        type: 'bar',
+        data: {
+            labels: attemptsLabels,
+            datasets: [{
+                label: 'Attempt Count',
+                data: attemptsCounts,
+                backgroundColor: 'rgba(153, 102, 255, 0.6)',
+            }]
+        }
+    });
+</script>
+
+<!-- Correct vs Wrong -->
+<canvas id="correctWrongChart"></canvas>
+<script>
+    const correctWrongLabels = ['Correct', 'Wrong'];
+    const correctWrongData = [{{ total_correct }}, {{ total_wrong }}];
+
+    new Chart(document.getElementById('correctWrongChart'), {
+        type: 'pie',
+        data: {
+            labels: correctWrongLabels,
+            datasets: [{
+                label: 'Answer Accuracy',
+                data: correctWrongData,
+                backgroundColor: ['green', 'red']
+            }]
+        }
+    });
+</script>
+
+<!-- User vs Global Avg -->
+<canvas id="avgCompareChart"></canvas>
+<script>
+    const avgLabels = ['User Avg', 'Global Avg'];
+    const avgData = [{{ user_avg }}, {{ global_avg }}];
+
+    new Chart(document.getElementById('avgCompareChart'), {
+        type: 'bar',
+        data: {
+            labels: avgLabels,
+            datasets: [{
+                label: 'Average Score',
+                data: avgData,
+                backgroundColor: ['blue', 'gray']
+            }]
+        }
+    });
+</script>
+
+<!-- Top/Bottom Quizzes -->
+<!-- <h3>Top 5 Highest Scoring Quizzes</h3>
+<ul>
+    {% for q in top_quizzes %}
+        <li>{{ q.quiz }} — {{ q.score }}</li>
+    {% endfor %}
+</ul>
+
+<h3>Top 5 Lowest Scoring Quizzes</h3>
+<ul>
+    {% for q in bottom_quizzes %}
+        <li>{{ q.quiz }} — {{ q.score }}</li>
+    {% endfor %}
+</ul> -->
+
+</body>
+</html>
