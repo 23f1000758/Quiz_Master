@@ -3,7 +3,8 @@
 <head>
     <title>Attempt Quiz - {{ quiz.name }}</title>
     <script>
-        let totalTime = {{ quiz.duration * 60 }};
+      window.onload = function () {
+        let totalTime = {{ (quiz.duration | default(5)) * 60 }};
         let timer = setInterval(() => {
             totalTime--;
             let minutes = Math.floor(totalTime / 60);
@@ -14,34 +15,34 @@
                 document.getElementById("quiz-form").submit(); // Auto-submit
             }
         }, 1000);
+      };
     </script>
 </head>
 <body>
     <h2>{{ quiz.name }} - Attempt Quiz</h2>
     <div><strong>Time Left:</strong> <span id="time"></span></div>
 
-   <h3>Question {{ current_index + 1 }} of {{ total_questions }}</h3>
-<p>{{ question.question_text }}</p>
+    <h3>Question {{ current_index + 1 }} of {{ total_questions }}</h3>
+    <p>{{ question.question_text }}</p>
 
-<form method="POST">
-  {% for option in options %}
-    <div>
-      <label>
-        <input type="radio" name="question_{{ question.id }}" value="{{ option.id }}"
-               {% if option.id == user_answer_id %}checked{% endif %}>
-        {{ option.option_text }}
-      </label>
-    </div>
-  {% endfor %}
+    <form id="quiz-form" method="POST">
+        {% for option in options %}
+        <div>
+            <label>
+                <input type="radio" name="question_{{ question.id }}" value="{{ option.id }}"
+                       {% if option.id == user_answer_id %}checked{% endif %}>
+                {{ option.option_text }}
+            </label>
+        </div>
+        {% endfor %}
 
-  <button type="submit">
-    {% if current_index + 1 == total_questions %}
-      Submit Quiz
-    {% else %}
-      Next
-    {% endif %}
-  </button>
-</form>
-
+        <button type="submit">
+            {% if current_index + 1 == total_questions %}
+              Submit Quiz
+            {% else %}
+              Next
+            {% endif %}
+        </button>
+    </form>
 </body>
 </html>
