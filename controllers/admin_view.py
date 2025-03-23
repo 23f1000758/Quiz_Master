@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
-from models.model import User  # adjust path accordingly
+from models.model import User  
 from functools import wraps
 
 admin_view_bp = Blueprint("admin_view", __name__, url_prefix="/admin")
@@ -17,8 +17,8 @@ def admin_required(func):
 
 
 @admin_view_bp.route("/users")
-# @login_required
-# @admin_required
+@login_required
+@admin_required
 def view_all_users():
     users = User.query.all()
     return render_template("admin/view_user.html", users=users)

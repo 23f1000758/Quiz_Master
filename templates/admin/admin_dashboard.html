@@ -10,5 +10,10 @@
    <a href="{{ url_for('subject.subject_list') }}">Subject</a>
    <a href="{{ url_for('admin_view.view_all_users') }}">View All Users</a>
 
+   <form action="{{ url_for('search.admin_search') }}" method="get" style="text-align: right; margin-bottom: 10px;">
+    <input type="text" name="q" placeholder="Search users, subjects, quizzes, questions..." value="{{ request.args.get('q', '') }}">
+    <button type="submit">Search</button>
+</form>
+
 </body>
 </html>

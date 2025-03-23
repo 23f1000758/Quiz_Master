@@ -1,0 +1,66 @@
+<h2>Search Results for "{{ query }}"</h2>
+
+{% if subjects %}
+    <table>
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Subject</th>
+        <th>Number of Chapters</th>
+        <th>Total Questions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for subject in subjects %}
+        <tr class="clickable" onclick="window.location.href='/user/subjects/{{ subject.id }}/chapters'">
+          <td>{{ loop.index }}</td>
+          <td>{{ subject.name }}</td>
+          
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% if quizzes %}
+    <table>
+    <thead>
+        <tr>
+            <th>Sr. No.</th>
+            <th>Quiz Name</th>
+            <th>Duration (minutes)</th>
+            <th>Total Questions</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for quiz in quizzes %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ quiz.name }}</td>
+            <td>{{ quiz.duration }}</td>
+            <td>
+                {% if quiz.id in attempted_quiz_ids %}
+                    Attempted
+                {% else %}
+                    Not Attempted
+                {% endif %}
+            </td>
+            <td>
+                {% if quiz.id in attempted_quiz_ids %}
+                    <a href="{{ url_for('user.quiz_result', quiz_id=quiz.id) }}">View Score</a>
+                {% else %}
+                    <a href="{{ url_for('user.attempt_quiz', quiz_id=quiz.id, q_index=0) }}">Start Quiz</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endif %}
+
+{% if not subjects and not quizzes %}
+    <p>No results found.</p>
+{% endif %}

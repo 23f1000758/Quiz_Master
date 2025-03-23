@@ -9,7 +9,7 @@ user_bp = Blueprint("user", __name__)
 @user_bp.route("/subjects/<int:subject_id>/chapters")
 def subject_chapters(subject_id):
     subject = Subject.query.get_or_404(subject_id)
-    chapters = subject.chapters  # FIXED LINE
+    chapters = subject.chapters  
     return render_template(
         "/User/subject_chapters.html", subject=subject, chapters=chapters
     )
@@ -21,10 +21,8 @@ def chapter_quizzes(chapter_id):
     chapter = Chapter.query.get_or_404(chapter_id)
     quizzes = chapter.quizzes
 
-    # Get quiz IDs attempted by user
     attempted_quiz_ids = [score.quiz_id for score in current_user.scores]
 
-    # Compute total questions per quiz
     quiz_question_counts = {quiz.id: len(quiz.questions) for quiz in quizzes}
 
     return render_template(
@@ -79,7 +77,7 @@ def attempt_quiz(quiz_id, q_index):
                 url_for("user.attempt_quiz", quiz_id=quiz.id, q_index=q_index + 1)
             )
 
-    # Pre-fill previously selected answer (for GET)
+    
     existing_answer = UserAnswer.query.filter_by(
         user_id=current_user.id, quiz_id=quiz.id, question_id=question.id
     ).first()

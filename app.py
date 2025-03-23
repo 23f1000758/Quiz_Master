@@ -10,7 +10,8 @@ from controllers.admin_quiz import quiz_bp
 from controllers.admin_question import question_bp
 from controllers.admin_view import admin_view_bp
 from controllers.user_chapter import user_bp
-
+from controllers.admin_search import search_bp
+from controllers.user_search import user_search_bp
 login_manager = LoginManager()
 
 
@@ -39,8 +40,9 @@ def create_app():
     app.register_blueprint(question_bp)
     app.register_blueprint(admin_view_bp)
     app.register_blueprint(user_bp, url_prefix="/user")
-
-    # Create admin user if not exists
+    app.register_blueprint(search_bp)
+   
+    app.register_blueprint(user_search_bp)
     with app.app_context():
         model.create_admin_user()
 
