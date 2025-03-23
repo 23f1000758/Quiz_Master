@@ -12,6 +12,7 @@ from controllers.admin_view import admin_view_bp
 from controllers.user_chapter import user_bp
 from controllers.admin_search import search_bp
 from controllers.user_search import user_search_bp
+from controllers.API import api_bp
 login_manager = LoginManager()
 
 
@@ -43,6 +44,9 @@ def create_app():
     app.register_blueprint(search_bp)
    
     app.register_blueprint(user_search_bp)
+    app.register_blueprint(api_bp)
+
+
     with app.app_context():
         model.create_admin_user()
 
