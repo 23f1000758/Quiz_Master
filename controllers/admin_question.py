@@ -8,8 +8,21 @@ question_bp = Blueprint("question", __name__)
 @question_bp.route("/quiz/<int:quiz_id>/questions")
 def question_list(quiz_id):
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
+    quiz = Quiz.query.get(quiz_id)
+
+    quiz_name = quiz.name
+    # Attach correct option text to each question
+    for q in questions:
+        q.correct_option_text = next(
+            (opt.option_text for opt in q.options if opt.id == q.correct_option_id),
+            "Not Set",
+        )
+    
     return render_template(
-        "admin/question_list.html", questions=questions, quiz_id=quiz_id
+        "admin/question_list.html",
+        questions=questions,
+        quiz_id=quiz_id,
+        quiz_name=quiz_name,
     )
 
 
@@ -50,6 +63,7 @@ def create_question(quiz_id):
 @question_bp.route("/questions/edit/<int:id>", methods=["GET", "POST"])
 def edit_question(id):
     question = Question.query.get_or_404(id)
+    
     if request.method == "POST":
         question.question_text = request.form["question_text"]
         question.correct_option = int(request.form["correct_option"])
@@ -68,17 +82,23 @@ def edit_question(id):
                 )
         db.session.commit()
         flash("Question updated!")
-        return redirect(url_for("question.question_list", quiz_id=question.quiz_id))
-    return render_template("admin/edit_question.html", question=question)
+        return redirect(
+            url_for(
+                "question.question_list", quiz_id=question.quiz_id)
+        )
+    # return render_template("admin/edit_question.html", question=question)
 
 
 @question_bp.route("/questions/delete/<int:id>")
 def delete_question(id):
     question = Question.query.get_or_404(id)
     quiz_id = question.quiz_id
+    quiz = Quiz.query.get(quiz_id)
     for option in question.options:
         db.session.delete(option)
     db.session.delete(question)
     db.session.commit()
     flash("Question deleted!")
-    return redirect(url_for("question.question_list", quiz_id=quiz_id))
+    return redirect(
+        url_for("question.question_list", quiz_id=quiz_id, quiz_name=quiz.name)
+    )

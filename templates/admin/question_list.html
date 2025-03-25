@@ -1,17 +1,145 @@
-<h2>Questions</h2>
-<a href="{{ url_for('question.create_question', quiz_id=quiz_id) }}">Add Question</a>
-<ul>
-  {% for q in questions %}
-    <li>
-      {{ q.question_text }} | Correct Option: {{ q.correct_option }}
-      <ul>
-        {% for opt in q.options %}
-          <li>{{ opt.option_text }}</li>
-        {% endfor %}
-      </ul>
-      <a href="{{ url_for('question.edit_question', id=q.id) }}">Edit</a>
-      <a href="{{ url_for('question.delete_question', id=q.id) }}">Delete</a>
-    </li>
-  {% endfor %}
-</ul>
-<a href="{{ url_for('quiz.quiz_list', chapter_id=questions[0].quiz.chapter_id if questions else 0) }}">← Back to Quizzes</a>
+
+{% extends 'admin/admin_Navbar.html' %}
+
+{% block content %}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='question_list.css') }}">
+
+<div class="container mt-4">
+  <div class="QuestionHead d-flex justify-content-between align-items-center">
+    <h5 class="mb-3"><strong>{{quiz_name}}</strong> Questions</h5>
+    
+    <!-- Button to trigger modal -->
+    <button type="button" class="btn btn-dark mb-3" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+      Add Question
+    </button>
+  </div>
+
+  <table class="table">
+    <thead class="thead">
+      <tr>
+        <th>S.No</th>
+        <th>Question Text</th>
+        <th>Correct Option</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for q in questions %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td style="word-break: break-word; min-width: 150px; max-width: 300px; ">{{ q.question_text }}</td>
+
+        <td>{{ q.correct_option_text }}</td>
+        <td>
+          <button type="button" class="btn btn-dark btn-sm edit-btn" 
+            data-bs-toggle="modal" 
+            data-bs-target="#editQuestionModal"
+            data-id="{{ q.id }}"
+            data-question_text="{{ q.question_text }}"
+            data-correct_option="{{ q.correct_option_text }}"
+            data-options="{{ q.options | map(attribute='option_text') | join(',') }}">
+            Edit
+          </button>
+          <a href="{{ url_for('question.delete_question', id=q.id) }}" class="btn btn-secondary btn-sm" onclick="return confirm('Are you sure?');">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <a href="{{ url_for('quiz.quiz_list', chapter_id=questions[0].quiz.chapter_id if questions else 0) }}" class="btn btn-light btn-sm">← Back to Quizzes</a> 
+</div>
+
+<!-- Modal for Adding Question -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1" aria-labelledby="addQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addQuestionModalLabel">Create Question</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" action="{{ url_for('question.create_question', quiz_id=quiz_id) }}">
+          <div class="mb-3">
+            <label class="form-label">Question Text</label>
+            <textarea name="question_text" class="form-control" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Correct Option Number</label>
+            <input type="number" name="correct_option" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Options</label>
+            <input type="text" name="option_text" class="form-control" placeholder="Option 1"><br>
+            <input type="text" name="option_text" class="form-control" placeholder="Option 2"><br>
+            <input type="text" name="option_text" class="form-control" placeholder="Option 3"><br>
+            <input type="text" name="option_text" class="form-control" placeholder="Option 4"><br>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-dark">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Editing Question -->
+<div class="modal fade" id="editQuestionModal" tabindex="-1" aria-labelledby="editQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editQuestionModalLabel">Edit Question</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" id="editQuestionForm">
+          <div class="mb-3">
+            <label class="form-label">Question Text</label>
+            <textarea name="question_text" id="edit-question-text" class="form-control" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Correct Option Number</label>
+            <input type="number" name="correct_option" id="edit-correct-option" class="form-control" placeholder="Enter the correct option number">
+          </div>
+          <div class="mb-3" id="edit-options-container">
+            <label class="form-label">Options</label>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-dark">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const editButtons = document.querySelectorAll('.edit-btn');
+    editButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const id = this.getAttribute('data-id');
+        const questionText = this.getAttribute('data-question_text');
+        const correctOption = this.getAttribute('data-correct_option');
+        const options = this.getAttribute('data-options').split(',');
+        
+        document.getElementById('editQuestionForm').action = "{{ url_for('question.edit_question', id=0 ) }}".replace('0', id);
+        document.getElementById('edit-question-text').value = questionText;
+        document.getElementById('edit-correct-option').value = correctOption;
+        
+        const optionsContainer = document.getElementById('edit-options-container');
+        optionsContainer.innerHTML = '';
+        options.forEach(option => {
+          optionsContainer.innerHTML += `<input type="text" name="option_text" class="form-control" value="${option.trim()}"><br>`;
+        });
+      });
+    });
+  });
+</script>
+
+{% endblock %}

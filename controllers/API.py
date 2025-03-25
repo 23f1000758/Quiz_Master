@@ -1,9 +1,11 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify,render_template
 from models.model import Subject, Chapter, Quiz, Score
 
 
 api_bp = Blueprint("api", __name__)
-
+@api_bp.route("/api_test")
+def api_test():
+    return render_template("/admin/api_test.html")
 
 @api_bp.route("/api/subjects", methods=["GET"])
 def get_subjects():

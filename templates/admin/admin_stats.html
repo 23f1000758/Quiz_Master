@@ -1,94 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard - Summary Statistics</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 30px;
-            background-color: #f8f9fa;
-        }
+{% extends 'admin/admin_Navbar.html' %}
 
-        h2 {
-            color: #333;
-            margin-bottom: 20px;
-        }
-
-        ul {
-            list-style-type: none;
-            padding: 0;
-            margin-bottom: 30px;
-        }
-
-        li {
-            padding: 10px 0;
-            font-size: 18px;
-        }
-
-        strong {
-            color: #222;
-        }
-
-        .chart-container {
-            width: 80%;
-            max-width: 800px;
-            margin: auto;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .section-title {
-            font-size: 22px;
-            margin-top: 40px;
-            margin-bottom: 10px;
-            text-align: center;
-            color: #444;
-        }
-
-        .divider {
-            height: 2px;
-            background-color: #ddd;
-            margin: 20px 0;
-        }
-    </style>
-</head>
-<body>
-
-    <h2>📊 Admin Dashboard - Summary Statistics</h2>
-    <ul>
-        <li><strong>Total Users:</strong> {{ total_users }}</li>
-        <li><strong>Total Quizzes:</strong> {{ total_quizzes }}</li>
-        <li><strong>Total Questions:</strong> {{ total_questions }}</li>
-        <li><strong>Total Subjects:</strong> {{ total_subjects }}</li>
-        <li><strong>Total Chapters:</strong> {{ total_chapters }}</li>
-        <li><strong>Global Average Score:</strong> {{ global_avg_score }}</li>
-        <li><strong>Most Attempted Quiz:</strong>
-            {% if most_attempted_quiz %}
-                {{ most_attempted_quiz }} ({{ most_attempted_count }} attempts)
-            {% else %}
-                No data
-            {% endif %}
-        </li>
-        <li><strong>Highest Avg Scoring Quiz:</strong>
-            {% if highest_avg_quiz %}
-                {{ highest_avg_quiz }} (Avg Score: {{ highest_avg_score }})
-            {% else %}
-                No data
-            {% endif %}
-        </li>
-    </ul>
-
-    <div class="divider"></div>
-
-    <div class="section-title">📈 User Participation Trend</div>
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin_dashboard.css') }}">
+    
+    <div class="analyticsTitle">
+        <p>Analytics</p>
+        <form action="{{ url_for('search.admin_search') }}" method="get">
+            <input type="text" name="q" placeholder="Search users, subjects, quizzes, questions..." value="{{ request.args.get('q', '') }}">
+            <button type="submit" style="display:none;">Search</button>
+        </form>
+    </div>
+    
+    <div class="AnaBox">
+        <div class="Box">
+            <p class="lap">No. of Users</p>
+            <p class="mob">#Users</p>
+            <p><strong>{{ total_users }}</strong></p>
+        </div>
+        <div class="Box">
+            <p class="lap">No. of Quizzes</p>
+            <p class="mob">#Quizzes</p>
+            <p><strong>{{ total_quizzes }}</strong></p>
+        </div>
+        <div class="Box">
+            <p class="lap">No. of Questions</p>
+            <p class="mob">#Questions</p>
+            <p><strong>{{ total_questions }}</strong></p>
+        </div>
+        <div class="Box">
+            <p class="lap">No. of Subjects</p>
+            <p class="mob">#Subjects</p>
+            <p><strong>{{ total_subjects }}</strong></p>
+        </div>
+        <div class="Box">
+            <p class="lap">No. of Chapters</p>
+            <p class="mob">#Chapters</p>
+            <p><strong>{{ total_chapters }}</strong></p>
+        </div>
+    </div>
+    
+    <div class="analyticsTitle">
+        <p>Additional Analytics</p>
+    </div>
+    
+    <div class="AnaBox">
+        <div class="Box">
+            <p class="lap">Global Average Score</p>
+            <p class="mob">#Avg Score</p>
+            <p><strong>{{ global_avg_score }}</strong></p>
+        </div>
+        <div class="Box">
+            <p class="lap">Most Attempted Quiz</p>
+            <p class="mob">#Top Quiz</p>
+            <p><strong>{% if most_attempted_quiz %}{{ most_attempted_quiz }} ({{ most_attempted_count }} attempts){% else %}No data{% endif %}</strong></p>
+        </div>
+        <div class="Box">
+            <p class="lap">Highest Avg Scoring Quiz</p>
+            <p class="mob">#High Score Quiz</p>
+            <p><strong>{% if highest_avg_quiz %}{{ highest_avg_quiz }} (Avg Score: {{ highest_avg_score }}){% else %}No data{% endif %}</strong></p>
+        </div>
+    </div>
+    
+    <div class="analyticsTitle">
+        <p>📈 User Participation Trend</p>
+    </div>
     <div class="chart-container">
         <canvas id="participationChart"></canvas>
     </div>
-
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         const ctx = document.getElementById('participationChart').getContext('2d');
         const participationChart = new Chart(ctx, {
@@ -133,6 +113,4 @@
             }
         });
     </script>
-
-</body>
-</html>
+{% endblock %}

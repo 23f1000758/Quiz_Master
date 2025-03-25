@@ -1,20 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <!-- templates/register.html -->
-<form method="POST">
-    <input type="text" name="username" placeholder="Email" required>
-    <input type="text" name="full_name" placeholder="Full Name" required>
-    <input type="text" name="qualification" placeholder="Qualification">
-    <input type="date" name="dob">
-    <input type="password" name="password" placeholder="Password" required>
-    <button type="submit">Register</button>
-</form>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Master</title>
+    <link rel="stylesheet" href="../static/login_temp.css" />
+  </head>
+  <body>
+    <h2 class="title">Welcome to Quiz Master</h2>
 
-</body>
+    <div class="LoginContainer2">
+    
+      <!-- <h5 class="message">Create your account below</h5> -->
+
+      <div class="Indroduction">
+        <form method="POST">
+          <h2 class="title2">Register to Quiz Master</h2>
+          <br />
+          <h5 class="message2">Please fill in your details</h5>
+
+          <div class="inputDiv">
+            <label>Email</label>
+            <input type="text" name="username" placeholder="Enter your email" required />
+          </div>
+
+          <div class="inputDiv">
+            <label>Full Name</label>
+            <input type="text" name="full_name" placeholder="Enter your full name" required />
+          </div>
+
+          <div class="inputDiv">
+            <label>Qualification</label>
+            <input type="text" name="qualification" placeholder="Enter your qualification" />
+          </div>
+
+          <div class="inputDiv">
+            <label>Date of Birth</label>
+            <input type="date" name="dob" />
+          </div>
+
+          <div class="inputDiv">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required />
+          </div>
+
+          <div class="Buttons">
+            <button type="submit" class="LoginButton">Register</button>
+            <a href="/">Login</a>
+          </div>
+        </form>
+      </div>
+        <div class="profile">
+        <img src="../static/assets/register.svg" alt="Education Image" />
+      </div>
+    </div>
+  </body>
 </html>

@@ -24,6 +24,4 @@ def view_all_users():
     return render_template("admin/view_user.html", users=users)
 
 
-@admin_view_bp.route("/api-test")
-def api_test_page():
-    return render_template("admin/api_test.html")
+

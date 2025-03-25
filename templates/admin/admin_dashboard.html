@@ -1,19 +1,75 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1>Admin Dashboard</h1>
-   <a href="{{ url_for('subject.subject_list') }}">Subject</a>
-   <a href="{{ url_for('admin_view.view_all_users') }}">View All Users</a>
+{% extends 'admin/admin_Navbar.html' %}
 
-   <form action="{{ url_for('search.admin_search') }}" method="get" style="text-align: right; margin-bottom: 10px;">
+<!-- {% block title %}Dashboard{% endblock %} -->
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='admin_dashboard.css') }}">
+    <div class="analyticsTitle">
+        <p>Analytics</p>
+         
+   <!-- <a href="{{ url_for('subject.subject_list') }}">Subject</a>
+   <a href="{{ url_for('admin_view.view_all_users') }}">View All Users</a> -->
+
+   <form action="{{ url_for('search.admin_search') }}" method="get" >
     <input type="text" name="q" placeholder="Search users, subjects, quizzes, questions..." value="{{ request.args.get('q', '') }}">
-    <button type="submit">Search</button>
+    <button type="submit" style="display:none;">Search</button>
 </form>
+    </div>
+   <div class="AnaBox">
+    <div class="Box">
+        <p class="lap">No. of Admin</p>
+        <p class="mob">#Admin</p>
+        <p><strong>01</strong></p>
+    </div>
+    <div class="Box">
+        <p class="lap">No. of Users</p>
+        <p class="mob">#Users</p>
+        <p><strong>{{ total_users }}</strong></p>
+    </div>
+    <div class="Box">
+        <p class="lap">No. of Subjects</p>
+        <p class="mob">#Subjects</p>
+        <p><strong>{{ total_subjects }}</strong></p>
+    </div>
+    <div class="Box">
+        <p class="lap">No. of Chapters</p>
+        <p class="mob">#Chapters</p>
+        <p><strong>{{ total_chapters }}</strong></p>
+    </div>
+</div>
+    <div class="analyticsTitle">
+        <p>Analytics2</p>
+    </div>
+   
+<div class="AnaBox">
+    <div class="Box">
+        <p class="lap">No. of Quizzes</p>
+        <p class="mob">#Quizzes</p>
+        <p><strong>{{ total_quizzes }}</strong></p>
+    </div>
+    <div class="Box">
+        <p class="lap">No. of Questions</p>
+        <p class="mob">#Questions</p>
+        <p><strong>{{ total_questions }}</strong></p>
+    </div>
+    <div class="Box">
+        <p class="lap">No. of Subjects</p>
+        <p class="mob">#Subjects</p>
+        <p><strong>{{ total_subjects }}</strong></p>
+    </div>
+    <div class="Box">
+        <p class="lap">No. of Chapters</p>
+        <p class="mob">#Chapters</p>
+        <p><strong>{{ total_chapters }}</strong></p>
+    </div>
+</div>
+     <div class="analyticsTitle2">
+        <p> <strong>Guidelines</strong></p>
+        <button class="download">Download</button>
+    </div>
+    <div class="Guidelines">
+        <img src="{{url_for('static' , filename= 'assets/guidelines.svg')}}" alt="">
+    </div>
+    
 
-</body>
-</html>
+{% endblock %}

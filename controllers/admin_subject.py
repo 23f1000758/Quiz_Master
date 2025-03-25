@@ -26,7 +26,7 @@ def create_subject():
         db.session.commit()
         flash("Subject created successfully!")
         return redirect(url_for("subject.subject_list"))
-    return render_template("admin/create_subject.html")
+    # return render_template("admin/create_subject.html")
 
 
 @subject_bp.route("/subjects/edit/<int:id>", methods=["GET", "POST"])
@@ -38,7 +38,8 @@ def edit_subject(id):
         db.session.commit()
         flash("Subject updated!")
         return redirect(url_for("subject.subject_list"))
-    return render_template("admin/edit_subject.html", subject=subject)
+    
+    # return render_template("admin/edit_subject.html", subject=subject)
 
 
 @subject_bp.route("/subjects/delete/<int:id>")

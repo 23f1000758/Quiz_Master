@@ -15,11 +15,13 @@ from controllers.user_search import user_search_bp
 from controllers.API import api_bp
 from controllers.user_stats import user_stats_bp
 from controllers.admin_stats import admin_stats_bp
+
 login_manager = LoginManager()
 
 
 def create_app():
     app = Flask(__name__)
+    
     app.secret_key = "super-secret"  # Change this in production
 
     # Database config
@@ -60,4 +62,6 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
     app.run(debug=True)

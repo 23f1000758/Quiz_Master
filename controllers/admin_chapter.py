@@ -21,32 +21,40 @@ def create_chapter(subject_id):
         chapter = Chapter(name=name, description=description, subject_id=subject_id)
         db.session.add(chapter)
         db.session.commit()
-        flash("Chapter created!")
+        flash("Chapter created successfully!")
         return redirect(url_for("chapter.chapter_list", subject_id=subject_id))
-    subject = Subject.query.get_or_404(subject_id)
-    return render_template("admin/create_chapter.html", subject=subject)
 
+    # return render_template(
+    #     "admin/create_chapter.html", subject_id=subject_id
+    # )  # Only passing ID
 
 @chapter_bp.route("/chapters/edit/<int:id>", methods=["GET", "POST"])
 def edit_chapter(id):
     chapter = Chapter.query.get_or_404(id)
-    subjects = Subject.query.all()
     if request.method == "POST":
-        chapter.title = request.form["title"]
+        chapter.name = request.form["name"]  # Changed from title to name
         chapter.description = request.form.get("description")
-        chapter.subject_id = request.form["subject_id"]
         db.session.commit()
         flash("Chapter updated successfully!")
-        return redirect(url_for("chapter.chapter_list"))
-    return render_template(
-        "admin/edit_chapter.html", chapter=chapter, subjects=subjects
-    )
+        return redirect(
+            url_for("chapter.chapter_list", subject_id=chapter.subject_id)
+        )  # Redirect to correct subject
+
+    # subjects = Subject.query.all()
+    # return render_template(
+    #     "admin/edit_chapter.html", chapter=chapter, subjects=subjects
+    # )
 
 
 @chapter_bp.route("/chapters/delete/<int:id>")
 def delete_chapter(id):
     chapter = Chapter.query.get_or_404(id)
+    subject_id = chapter.subject_id  # Store subject_id before deleting
+
     db.session.delete(chapter)
     db.session.commit()
     flash("Chapter deleted successfully!")
-    return redirect(url_for("chapter.chapter_list"))
+
+    return redirect(
+        url_for("chapter.chapter_list", subject_id=subject_id)
+    )  

@@ -1,0 +1,139 @@
+
+.Indroduction {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  /* height: 100dvh; */
+  overflow: hidden;
+  margin-left: 1rem;
+}
+.LoginContainer2{
+  display: flex;
+  flex-direction: column-reverse;
+}
+.message{
+  color: #808080;
+  margin: 0rem 0rem 0.5rem 1rem;
+}
+.message2{
+  display: none;
+}
+.profile{
+  width: 100%;
+}
+.profile img{
+  object-fit: contain;
+  /* padding: 2rem; */
+  width: 100%;
+}
+.title{
+  text-align: center;
+  font-size: 1.5rem;
+}
+.inputDiv{
+  display: flex;
+  flex-direction: column;
+  
+  /* justify-content: space-between; */
+  
+}
+.inputDiv label{
+font-weight: 800;
+margin: 0.5rem 0rem 0.5rem 0rem;
+
+
+}
+.inputDiv input{
+  border: 2px solid #bebebe;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  width: 16rem;
+  margin-bottom: 1rem;
+  
+}
+.LoginButton{
+  background-color: black;
+  color: white;
+  border-radius: 1.5rem;
+  padding: 0.5rem 1.5rem 0.5rem 1.5rem;
+}
+.Buttons{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.Buttons a{
+  text-decoration: none;
+  color: blueviolet;
+  font-weight: 600;
+}
+ .title2{
+    display: none;
+  }
+
+
+@media only screen and (min-width:375px){
+  .message{
+    margin-left: 2.5rem;
+  }
+  .profile img{
+    height: 20rem ;
+  }
+}
+@media only screen and (min-width:425px){
+  .message{
+    margin-left: 4.2rem;
+  }
+}
+@media only screen and (min-width:768px){
+ .message{
+  text-align: center;
+  margin-left: -6.5rem;
+ }
+
+}
+@media only screen and (min-width:1024px){
+  .title{
+    display: none;
+  }
+  .title2{
+    display: contents;
+  }
+  .message{
+    display: none;
+  }
+  .LoginContainer{
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+  .LoginContainer2{
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+  
+
+  .profile{
+    width: 60%;
+    height: 100%;
+  }
+  .profile img{
+    height: 100dvh;
+  }
+  .message2{
+    display: contents;
+    color: #808080;
+  }
+
+  .Indroduction{
+    width: 40%;
+    height: 100dvh;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+  }
+
+
+}

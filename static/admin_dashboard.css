@@ -1,0 +1,129 @@
+.analyticsTitle{
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    justify-content: space-between;
+    align-content: center;
+}
+.analyticsTitle input{
+    width: max-content;
+    border: 2px solid #d9d9d9;
+    padding: 0.5rem;
+}
+form{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+form input{
+    padding: 0.2rem;
+    border-radius: 0.5rem;
+    border: 2px solid #d9d9d9;
+}
+.analyticsTitle p{
+    font-weight: 700;
+    
+}
+.Box{
+    border: 2px solid #d9d9d9;
+    padding: 1.5rem;
+    /* width: fit-content; */
+    width: 4rem;
+    border-radius: 1rem;
+    margin: 0.2rem;
+
+}
+.Box p {
+    margin: 0rem;
+    padding: 0rem;
+    
+}
+.AnaBox{
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+}
+.Guidelines{
+    border: 2px solid #d9d9d9;
+    border-radius: 1rem;
+    display: flex;
+    justify-content: center;
+    
+}
+.download{
+    color: white;
+    background-color: black;
+    border-radius: 1.5rem;
+    padding: 0.5rem 1rem 0.5rem 1rem;
+    
+}
+.analyticsTitle2{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 1rem;
+
+}
+.lap{
+    display: none
+}
+@media only screen and (min-width:375px){
+    .Box{
+        width: 5rem;
+        margin: 0.5rem;
+
+    }
+    .analyticsTitle{
+        margin: 1rem;
+    }
+}
+@media only screen and (min-width:425px){
+    .Box{
+        width: 6rem;
+
+    }
+}
+@media only screen and (min-width:768px){
+    .mob{
+        display:none
+    }
+    .lap{
+        display: contents;
+    }
+    .Box{
+        width: 6.5rem;
+    }
+    .Guidelines img{
+        height: 30rem;
+    }
+
+}
+@media only screen and (min-width:1024px){
+     .Box{
+        width: 9rem;
+    }
+    .Box p:last-child{
+        margin-top: 0.5rem;
+
+    }
+    
+}
+@media only screen and (min-width:1440px){
+    .Box{
+        width: 13rem;
+        margin-right: 1rem;
+    }
+    .lap{
+        font-size: 1rem;
+    }
+    .analyticsTitle p{
+        font-size: larger;
+        
+
+    }
+    .analyticsTitle2 p{
+        font-size: larger;
+        
+    }
+   
+}

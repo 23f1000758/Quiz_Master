@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, login_required, logout_user, current_user
 from controllers.database import db
-from models.model import User, Subject
+from models.model import User, Quiz, Score, Question, Subject, Chapter
+
 from datetime import datetime
 
 auth_bp = Blueprint("auth", __name__)
@@ -38,7 +39,7 @@ def register():
     return render_template("register.html")
 
 
-@auth_bp.route("/login", methods=["GET", "POST"])
+@auth_bp.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form["username"]
@@ -47,7 +48,7 @@ def login():
 
         if (
             user and user.password == password
-        ):  # Note: use password hashing in production
+        ): 
             login_user(user)
             flash("Login successful!")
             if user.is_admin:
@@ -62,9 +63,21 @@ def login():
 @auth_bp.route("/admin-dashboard")
 @login_required
 def admin_dashboard():
+    total_users = User.query.count()
+    total_quizzes = Quiz.query.count()
+    total_questions = Question.query.count()
+    total_subjects = Subject.query.count()
+    total_chapters = Chapter.query.count()
     if not current_user.is_admin:
         return redirect(url_for("auth.user_dashboard"))
-    return render_template("admin/admin_dashboard.html")
+    return render_template(
+        "admin/admin_dashboard.html",
+        total_users=total_users,
+        total_quizzes=total_quizzes,
+        total_questions=total_questions,
+        total_subjects=total_subjects,
+        total_chapters=total_chapters,
+    )
 
 
 @auth_bp.route("/user-dashboard")

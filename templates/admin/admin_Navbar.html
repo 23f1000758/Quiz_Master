@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quiz Master{% endblock %}</title>
+     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_navbar.css') }}">
+</head>
+<body>
+<div class="layout">
+<div class="DashContainer">
+   <div class="SuperList">
+         <a href="#" class="NavList" id="head">
+            <img src="{{ url_for('static', filename='assets/admin.png') }}" alt="Admin">
+            <li class="list">Admin</li>
+        </a>
+        <a href="{{ url_for('auth.admin_dashboard') }}" class="NavList">
+            <img src="{{ url_for('static', filename='assets/dashboard.png') }}" alt="Dashboard">
+            <li class="list">Dashboard</li>
+        </a>
+        <a href="{{url_for('admin_view.view_all_users')}}" class="NavList">
+            <img src="{{ url_for('static', filename='assets/user.png') }}" alt="Users">
+            <li class="list">Users</li>
+        </a>
+        <a href="{{ url_for('subject.subject_list') }}" class="NavList">
+            <img src="{{ url_for('static', filename='assets/books.png') }}" alt="Subjects">
+            <li class="list">Subjects</li>
+        </a>
+        <a href="{{url_for('admin_stats.admin_stats')}}" class="NavList">
+            <img src="{{ url_for('static', filename='assets/graph.png') }}" alt="Stats">
+            <li class="list">Stats</li>
+        </a>
+         <a href="#" class="NavList">
+            <img src="{{ url_for('static', filename='assets/settings.png') }}" alt="Settings">
+            <li class="list">Settings</li>
+        </a>
+        <a href="{{ url_for('api.api_test') }}" class="NavList">
+            <img src="{{ url_for('static', filename='assets/code.png') }}" alt="API">
+            <li class="list">Api</li>
+        </a>
+     </div>   
+
+     <a href="{{url_for('auth.logout')}}" class="NavList">
+        <img src="{{ url_for('static', filename='assets/logout.png') }}" alt="Logout">
+        <li class="list">Logout</li>
+     </a>
+</div>
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+</div>
+
+ <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

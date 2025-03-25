@@ -28,7 +28,7 @@ def create_quiz(chapter_id):
         db.session.commit()
         flash("Quiz created successfully!")
         return redirect(url_for("quiz.quiz_list", chapter_id=chapter_id))
-    return render_template("admin/create_quiz.html", chapter=chapter)
+    # return render_template("admin/create_quiz.html", chapter=chapter)
 
 
 @quiz_bp.route("/quizzes/edit/<int:id>", methods=["GET", "POST"])
@@ -42,7 +42,7 @@ def edit_quiz(id):
         db.session.commit()
         flash("Quiz updated successfully!")
         return redirect(url_for("quiz.quiz_list", chapter_id=quiz.chapter_id))
-    return render_template("admin/edit_quiz.html", quiz=quiz)
+    # return render_template("admin/edit_quiz.html", quiz=quiz)
 
 
 @quiz_bp.route("/quizzes/delete/<int:id>")
