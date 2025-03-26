@@ -2,8 +2,46 @@ from flask import Blueprint, render_template ,request,url_for ,redirect
 from models.model import Subject, Chapter ,Quiz ,Score ,UserAnswer ,Question , Option
 from controllers.database import db
 from datetime import datetime
+from sqlalchemy import func
 from flask_login import current_user ,login_required
 user_bp = Blueprint("user", __name__)
+
+@user_bp.route("/user-subjects")
+@login_required
+def user_subjects():
+    subjects = Subject.query.all()
+    subject_data = []
+
+    for subject in subjects:
+        total_questions = sum(
+            len(quiz.questions)
+            for chapter in subject.chapters
+            for quiz in chapter.quizzes
+        )
+        total_quizzes = sum(len(chapter.quizzes) for chapter in subject.chapters)
+        total_chapters = len(subject.chapters)
+
+        quizzes_attempted = (
+            db.session.query(func.count(func.distinct(UserAnswer.quiz_id)))
+            .join(Quiz, Quiz.id == UserAnswer.quiz_id)
+            .join(Chapter, Chapter.id == Quiz.chapter_id)
+            .filter(Chapter.subject_id == subject.id, UserAnswer.user_id == current_user.id)
+            .scalar()
+        )
+
+        subject_data.append(
+            {
+                "id": subject.id,
+                "name": subject.name,
+                "num_chapters": total_chapters,
+                "num_quizzes": total_quizzes,
+                "total_questions": total_questions,
+                "quizzes_attempted": quizzes_attempted or 0,
+            }
+        )
+
+    return render_template("User/user_subjects.html", subject_data=subject_data)
+
 
 
 @user_bp.route("/subjects/<int:subject_id>/chapters")
@@ -52,7 +90,7 @@ def attempt_quiz(quiz_id, q_index):
         if selected_option_id:
             selected_option_id = int(selected_option_id)
 
-            # Save or update user answer
+            
             existing_answer = UserAnswer.query.filter_by(
                 user_id=current_user.id, quiz_id=quiz.id, question_id=question.id
             ).first()
@@ -94,47 +132,58 @@ def attempt_quiz(quiz_id, q_index):
         user_answer_id=user_answer_id,
     )
 
-
 @user_bp.route("/quiz/<int:quiz_id>/submit", methods=["POST"])
 @login_required
 def quiz_submit(quiz_id):
-    # quiz = Quiz.query.get_or_404(quiz_id)
+    print(f"🚀 Submitting quiz with ID: {quiz_id} for user: {current_user.id}")
+
+    # Fetch all questions for this quiz
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
+    print(f"📌 Total questions found: {len(questions)}")
+
+    # Fetch all the user's answers for this quiz
+    user_answers = UserAnswer.query.filter_by(
+        user_id=current_user.id, quiz_id=quiz_id
+    ).all()
+    print(f"📌 Total user answers found: {len(user_answers)}")
+
     correct = 0
 
+    # Create a dictionary for easy lookup {question_id: selected_option_id}
+    user_answers_dict = {
+        answer.question_id: answer.selected_option_id for answer in user_answers
+    }
+
     for question in questions:
-        selected_option_id = request.form.get(f"question_{question.id}")
+        selected_option_id = user_answers_dict.get(question.id)  # Get saved answer
+        print(
+            f"🔎 Question ID: {question.id}, Correct Option ID: {question.correct_option_id}, "
+            f"User Selected: {selected_option_id}"
+        )
 
-        if selected_option_id:
-            selected_option_id = int(selected_option_id)
-            # selected_option = Option.query.get(selected_option_id)
+        if selected_option_id == question.correct_option_id:
+            print(f"✅ Correct answer for Question ID: {question.id}")
+            correct += 1
+        else:
+            print(f"❌ Incorrect answer for Question ID: {question.id}")
 
-            # Check if answer already exists to prevent duplicates (optional safety)
-            existing_answer = UserAnswer.query.filter_by(
-                user_id=current_user.id, quiz_id=quiz_id, question_id=question.id
-            ).first()
+    print(f"🏆 Total correct answers: {correct}")
 
-            if not existing_answer:
-                user_answer = UserAnswer(
-                    user_id=current_user.id,
-                    quiz_id=quiz_id,
-                    question_id=question.id,
-                    selected_option_id=selected_option_id,
-                )
-                db.session.add(user_answer)
-
-            # Compare selected with correct answer
-            if selected_option_id == question.correct_option_id:
-                correct += 1
-
-    # Save total score
-    existing_score = Score.query.filter_by(
+    # Check if score entry already exists
+    score_entry = Score.query.filter_by(
         user_id=current_user.id, quiz_id=quiz_id
     ).first()
-    if existing_score:
-        existing_score.score = correct
-        existing_score.date_taken = datetime.utcnow()
+
+    if score_entry:
+        print(
+            f"🔄 Updating existing score for user {current_user.id} in quiz {quiz_id} to {correct}"
+        )
+        score_entry.score = correct
+        score_entry.date_taken = datetime.utcnow()
     else:
+        print(
+            f"🆕 Creating new score entry for user {current_user.id} in quiz {quiz_id}"
+        )
         new_score = Score(
             user_id=current_user.id,
             quiz_id=quiz_id,
@@ -143,7 +192,9 @@ def quiz_submit(quiz_id):
         )
         db.session.add(new_score)
 
+    # Commit changes to database
     db.session.commit()
+    print("✅ Score successfully saved to the database!")
 
     return redirect(url_for("user.quiz_result", quiz_id=quiz_id))
 

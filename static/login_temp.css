@@ -1,4 +1,6 @@
-
+body, p, h1, h2, h3, h4, h5, h6, button, input, textarea, a {
+    font-family: 'Inter', sans-serif !important;
+}
 .Indroduction {
   display: flex;
   justify-content: center;

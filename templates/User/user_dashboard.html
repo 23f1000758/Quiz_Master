@@ -1,72 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>User Dashboard</title>
-  <style>
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-    }
-    th, td {
-      padding: 10px;
-      border: 1px solid #ccc;
-      text-align: center;
-    }
-    tr:hover {
-      background-color: #f5f5f5;
-    }
-    tr.clickable {
-      cursor: pointer;
-    }
-    .top-links {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-    .top-links a {
-      text-decoration: none;
-      background-color: #4CAF50;
-      color: white;
-      padding: 8px 12px;
-      border-radius: 5px;
-    }
-  </style>
-</head>
-<body>
-  <h1>User Dashboard</h1>
-
-  <div class="top-links">
-   <a href="{{ url_for('user_stats.user_performance', user_id=current_user.id) }}">📈 View Performance</a>
 
 
-    <form action="{{ url_for('user_search.user_search') }}" method="get" style="margin: 0;">
+{% extends 'User/user_Navbar.html' %} 
+{% block content %}
+
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='admin_dashboard.css') }}"
+/>
+
+<div class="analyticsTitle">
+  <p>My Quiz Stats</p>
+   <form action="{{ url_for('user_search.user_search') }}" method="get" style="margin: 0;">
       <input type="text" name="q" placeholder="Search subjects or quizzes..." value="{{ request.args.get('q', '') }}">
-      <button type="submit">Search</button>
+      <button type="submit" style="display:none;">Search</button>
     </form>
+</div>
+
+<div class="AnaBox">
+  <div class="Box">
+    <p class="lap">Total Subjects</p>
+    <p class="mob">#Subjects</p>
+    <p><strong>{{ total_subjects }}</strong></p>
   </div>
+  <div class="Box">
+    <p class="lap">Total Chapters</p>
+    <p class="mob">#Chapters</p>
+    <p><strong>{{ total_chapters }}</strong></p>
+  </div>
+  <div class="Box">
+    <p class="lap">Total Quizzes</p>
+    <p class="mob">#Quizzes</p>
+    <p><strong>{{ total_quizzes }}</strong></p>
+  </div>
+  <div class="Box">
+    <p class="lap">Total Questions</p>
+    <p class="mob">#Questions</p>
+    <p><strong>{{ total_questions }}</strong></p>
+  </div>
+</div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>S.No</th>
-        <th>Subject</th>
-        <th>Number of Chapters</th>
-        <th>Total Questions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for subject in subject_data %}
-        <tr class="clickable" onclick="window.location.href='/user/subjects/{{ subject.id }}/chapters'">
-          <td>{{ loop.index }}</td>
-          <td>{{ subject.name }}</td>
-          <td>{{ subject.num_chapters }}</td>
-          <td>{{ subject.total_questions }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="analyticsTitle">
+  <p>My Performance</p>
+</div>
 
-</body>
-</html>
+<div class="AnaBox">
+  <div class="Box">
+    <p class="lap">Quizzes Attempted</p>
+    <p class="mob">#Attempted</p>
+    <p><strong>{{ quizzes_attempted }}</strong></p>
+  </div>
+  <div class="Box">
+    <p class="lap">Correct Answers</p>
+    <p class="mob">#Correct</p>
+    <p><strong>{{ correct_answers }}</strong></p>
+  </div>
+</div>
+
+<div class="analyticsTitle2">
+  <p><strong>Quiz Guidelines</strong></p>
+  <button class="download">Download</button>
+</div>
+
+<div class="Guidelines">
+  <img
+    src="{{ url_for('static', filename='assets/guidelines.svg') }}"
+    alt="Guidelines"
+  />
+</div>
+
+{% endblock %}

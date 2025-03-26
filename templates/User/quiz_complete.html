@@ -1,13 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Quiz Completed - {{ quiz.name }}</title>
 
+    <!-- Bootstrap CSS -->
+    <link 
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
+      rel="stylesheet"
+    />
+    <!-- Bootstrap JS Bundle (Includes Popper) -->
+    <script 
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+    </script>
+</head>
+<body class="bg-light">
+  {% block content %}
+    <div class="container d-flex justify-content-center align-items-center vh-100">
+      <div class="card shadow-lg p-5 text-center" style="max-width: 500px; width: 100%;">
+        <div class="mb-3">
+          <h2 class="text-success fw-bold">🎉 Quiz Completed!</h2>
+          <h4 class="text-primary">{{ quiz.name }}</h4>
+        </div>
 
-{% block content %}
-  <div class="container">
-    <h2>You've completed the quiz: {{ quiz.name }}</h2>
-    <p>Total Questions: {{ total_questions }}</p>
-    <p>Click below to submit your quiz.</p>
+        <p class="fs-5">You have completed the quiz successfully.</p>
+        <p class="fs-5">Total Questions: <span class="badge bg-primary fs-6">{{ total_questions }}</span></p>
 
-    <form action="{{ url_for('user.quiz_submit', quiz_id=quiz.id) }}" method="post">
-      <button type="submit">Submit Quiz</button>
-    </form>
-  </div>
-{% endblock %}
+        <div class="alert alert-info mt-3" role="alert">
+          Click the button below to submit your quiz.
+        </div>
+
+        <form action="{{ url_for('user.quiz_submit', quiz_id=quiz.id) }}" method="post">
+          <button type="submit" class="btn btn-lg btn-success w-100 mb-3">
+            ✅ Submit Quiz
+          </button>
+        </form>
+
+        
+      </div>
+    </div>
+  {% endblock %}
+</body>
+</html>

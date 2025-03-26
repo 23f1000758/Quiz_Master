@@ -1,0 +1,51 @@
+{% extends 'User/user_Navbar.html' %} {% block content %}
+<link
+  href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+  rel="stylesheet"
+/>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='subject_list.css') }}"
+/>
+
+<div class="container mt-4">
+  <h5 class="text-dark mb-3"><strong>Subjects Overview</strong></h5>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead class="thead">
+        <tr>
+          <th>ID</th>
+          <th>Subject Name</th>
+          <th>Chapters</th>
+          <th>Quizzes</th>
+          <th>Total Questions</th>
+          <th>Quizzes Attempted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for subject in subject_data %}
+        <tr>
+          <td>{{ subject.id }}</td>
+          <td>
+            <a href="{{ url_for('user.subject_chapters', subject_id=subject.id) }}"  class="text-decoration-none text-black">
+              {{ subject.name }}
+              <img
+                src="{{ url_for('static', filename='assets/external-link.png') }}"
+                class="subIcon"
+              />
+            </a>
+          </td>
+          <td>{{ subject.num_chapters }}</td>
+          <td>{{ subject.num_quizzes }}</td>
+          <td>{{ subject.total_questions }}</td>
+          <td>{{ subject.quizzes_attempted }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

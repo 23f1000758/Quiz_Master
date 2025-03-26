@@ -46,7 +46,7 @@ class Quiz(db.Model):
     name = db.Column(db.String(100), nullable=False)  # ➕ Quiz name added
     chapter_id = db.Column(db.Integer, db.ForeignKey("chapter.id"), nullable=False)
     date = db.Column(db.DateTime, default=datetime.utcnow)
-    duration = db.Column(db.Integer)  # Duration in minutes
+    duration = db.Column(db.Integer) 
 
     chapter = db.relationship("Chapter", backref=db.backref("quizzes", lazy=True))
 

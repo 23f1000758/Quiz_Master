@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, login_required, logout_user, current_user
 from controllers.database import db
-from models.model import User, Quiz, Score, Question, Subject, Chapter
-
+from models.model import User, Quiz,  Question, Subject, Chapter ,UserAnswer
+from sqlalchemy import func
 from datetime import datetime
 
 auth_bp = Blueprint("auth", __name__)
@@ -80,30 +80,67 @@ def admin_dashboard():
     )
 
 
+# @auth_bp.route("/user-dashboard")
+# @login_required
+# def user_dashboard():
+#     if current_user.is_admin:
+#         return redirect(url_for("auth.admin_dashboard"))
+
+    # subjects = Subject.query.all()
+    # subject_data = []
+    # for subject in subjects:
+    #     total_questions = 0
+    #     for chapter in subject.chapters:
+    #         for quiz in chapter.quizzes:
+    #             total_questions += len(quiz.questions)
+
+    #     subject_data.append(
+    #         {
+    #             "id": subject.id,
+    #             "name": subject.name,
+    #             "num_chapters": len(subject.chapters),
+    #             "total_questions": total_questions,
+    #         }
+    #     )
+    # return render_template("User/user_dashboard.html",current_user =current_user)
+
+
 @auth_bp.route("/user-dashboard")
 @login_required
 def user_dashboard():
     if current_user.is_admin:
         return redirect(url_for("auth.admin_dashboard"))
 
-    subjects = Subject.query.all()
-    subject_data = []
-    for subject in subjects:
-        total_questions = 0
-        for chapter in subject.chapters:
-            for quiz in chapter.quizzes:
-                total_questions += len(quiz.questions)
+    
+    total_subjects = Subject.query.count()
+    total_chapters = Chapter.query.count()
+    total_quizzes = Quiz.query.count()
+    total_questions = Question.query.count()
 
-        subject_data.append(
-            {
-                "id": subject.id,
-                "name": subject.name,
-                "num_chapters": len(subject.chapters),
-                "total_questions": total_questions,
-            }
-        )
-    return render_template("User/user_dashboard.html", subject_data=subject_data)
+    quizzes_attempted = (
+        db.session.query(func.count(func.distinct(UserAnswer.quiz_id)))
+        .filter(UserAnswer.user_id == current_user.id)
+        .scalar()
+    )
 
+    correct_answers = (
+        db.session.query(func.count(UserAnswer.id))
+        .join(Question, UserAnswer.question_id == Question.id)
+        .filter(UserAnswer.selected_option_id == Question.correct_option_id)
+        .filter(UserAnswer.user_id == current_user.id)
+        .scalar()
+    )
+
+    return render_template(
+        "User/user_dashboard.html",
+        current_user=current_user,
+        total_subjects=total_subjects,
+        total_chapters=total_chapters,
+        total_quizzes=total_quizzes,
+        total_questions=total_questions,
+        quizzes_attempted=quizzes_attempted,
+        correct_answers=correct_answers,
+    )
 
 @auth_bp.route("/logout")
 @login_required

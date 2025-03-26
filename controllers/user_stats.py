@@ -8,14 +8,32 @@ user_stats_bp = Blueprint("user_stats", __name__)
 def user_performance(user_id):
     # ✅ Quiz Scores
     quiz_scores = Score.query.filter_by(user_id=user_id).all()
-    quiz_chart_data = [
-        {
-            "quiz": score.quiz.name,
-            "score": score.score,
-            "date": score.quiz.date.strftime("%Y-%m-%d"),
-        }
-        for score in quiz_scores
-    ]
+    quiz_chart_data = []
+
+    for score in quiz_scores:
+        correct = (
+            UserAnswer.query.filter_by(user_id=user_id, question_id=Question.id)
+            .filter(Question.correct_option_id == UserAnswer.selected_option_id)
+            .filter(Question.quiz_id == score.quiz_id)
+            .count()
+        )
+
+        wrong = (
+            UserAnswer.query.filter_by(user_id=user_id, question_id=Question.id)
+            .filter(Question.correct_option_id != UserAnswer.selected_option_id)
+            .filter(Question.quiz_id == score.quiz_id)
+            .count()
+        )
+
+        quiz_chart_data.append(
+            {
+                "quiz": score.quiz.name,
+                "score": score.score,
+                "date": score.quiz.date.strftime("%Y-%m-%d"),
+                "correct": correct,
+                "wrong": wrong,
+            }
+        )
 
     # ✅ Performance Trend Over Time
     performance_trend = sorted(
@@ -26,7 +44,7 @@ def user_performance(user_id):
         key=lambda x: x["date"],
     )
 
-    # ✅ Average Score Per Subject
+    # ✅ Average Score Per Subject + Attempts
     subjects = Subject.query.all()
     subject_score_data = []
     attempts_per_subject = []
@@ -47,16 +65,9 @@ def user_performance(user_id):
         subject_score_data.append({"subject": subject.name, "score": avg_score})
         attempts_per_subject.append({"subject": subject.name, "count": count})
 
-    # ✅ Correct vs Wrong Answers
-    answers = UserAnswer.query.filter_by(user_id=user_id).all()
-    correct, wrong = 0, 0
-    for ans in answers:
-        question = Question.query.get(ans.question_id)
-        if question and question.correct_option_id:
-            if ans.selected_option_id == question.correct_option_id:
-                correct += 1
-            else:
-                wrong += 1
+    # ✅ Correct vs Wrong Answers (Total)
+    total_correct = sum(q["correct"] for q in quiz_chart_data)
+    total_wrong = sum(q["wrong"] for q in quiz_chart_data)
 
     # ✅ Top 5 High/Low Scoring Quizzes
     top_quizzes = sorted(quiz_chart_data, key=lambda x: x["score"], reverse=True)[:5]
@@ -64,13 +75,13 @@ def user_performance(user_id):
 
     # ✅ User vs Global Average Score
     user_avg = (
-        round(sum([s["score"] for s in quiz_chart_data]) / len(quiz_chart_data), 2)
+        round(sum(s["score"] for s in quiz_chart_data) / len(quiz_chart_data), 2)
         if quiz_chart_data
         else 0
     )
     all_scores = Score.query.all()
     global_avg = (
-        round(sum([s.score for s in all_scores]) / len(all_scores), 2)
+        round(sum(s.score for s in all_scores) / len(all_scores), 2)
         if all_scores
         else 0
     )
@@ -80,8 +91,8 @@ def user_performance(user_id):
         quiz_chart_data=quiz_chart_data,
         subject_chart_data=subject_score_data,
         performance_trend=performance_trend,
-        total_correct=correct,
-        total_wrong=wrong,
+        total_correct=total_correct,
+        total_wrong=total_wrong,
         attempts_per_subject=attempts_per_subject,
         top_quizzes=top_quizzes,
         bottom_quizzes=bottom_quizzes,
