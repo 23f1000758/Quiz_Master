@@ -1,7 +1,7 @@
 from controllers.database import db
 from datetime import datetime
 from flask_login import UserMixin
-
+from werkzeug.security import generate_password_hash
 
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
@@ -73,7 +73,7 @@ class Question(db.Model):
 class Option(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     option_text = db.Column(db.String(255))
-    # is_correct = db.Column(db.Boolean, default=False)
+   
     question_id = db.Column(db.Integer, db.ForeignKey("question.id"))
 
     question = db.relationship(
@@ -120,7 +120,9 @@ def create_admin_user():
     if not admin:
         new_admin = User(
             username="admin@example.com",
-            password="adminpass",  # You should hash this
+            password=generate_password_hash(
+                "adminpass", method="pbkdf2:sha256"
+            ),  # Hashed password
             full_name="Admin",
             is_admin=True,
         )

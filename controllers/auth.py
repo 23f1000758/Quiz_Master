@@ -4,7 +4,7 @@ from controllers.database import db
 from models.model import User, Quiz,  Question, Subject, Chapter ,UserAnswer
 from sqlalchemy import func
 from datetime import datetime
-
+from werkzeug.security import generate_password_hash, check_password_hash
 auth_bp = Blueprint("auth", __name__)
 
 
@@ -23,9 +23,12 @@ def register():
             flash("User already exists!")
             return redirect(url_for("auth.register"))
 
+        hashed_password = generate_password_hash(
+            password, method="pbkdf2:sha256"
+        )  # Hash password
         user = User(
             username=username,
-            password=password,  # Note: store hashed password in production
+            password=hashed_password,  # Store hashed password
             full_name=full_name,
             qualification=qualification,
             date_of_birth=date_of_birth,
@@ -46,9 +49,9 @@ def login():
         password = request.form["password"]
         user = User.query.filter_by(username=username).first()
 
-        if (
-            user and user.password == password
-        ): 
+        if user and check_password_hash(
+            user.password, password
+        ):  # Verify hashed password
             login_user(user)
             flash("Login successful!")
             if user.is_admin:
@@ -58,7 +61,6 @@ def login():
             flash("Invalid credentials!")
             return redirect(url_for("auth.login"))
     return render_template("login.html")
-
 
 @auth_bp.route("/admin-dashboard")
 @login_required

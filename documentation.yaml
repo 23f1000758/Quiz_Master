@@ -1,0 +1,161 @@
+project:
+  name: Quiz Master
+  version: 1.1
+  description: Multi-user exam preparation platform.
+
+frameworks:
+  backend: Flask
+  frontend:
+    - Jinja2
+    - HTML
+    - CSS
+    - Bootstrap
+  database: SQLite
+
+modules:
+  - auth:
+      description: Handles user authentication and authorization.
+      routes:
+        - /register (GET, POST): User registration.
+        - / (GET, POST): User login.
+        - /admin-dashboard (GET): Admin dashboard overview.
+        - /user-dashboard (GET): User dashboard overview.
+        - /logout (GET): User logout.
+      dependencies:
+        - flask
+        - flask_login
+        - sqlalchemy
+        - datetime
+
+  - database:
+      description: Database configuration using SQLAlchemy.
+      dependencies:
+        - flask_sqlalchemy
+      models:
+        - User
+        - Quiz
+        - Question
+        - Subject
+        - Chapter
+        - UserAnswer
+        - Score
+        - Option
+
+  - admin_subject:
+      description: Handles CRUD operations for subjects.
+      routes:
+        - /subjects (GET): List all subjects.
+        - /subjects/create (GET, POST): Create a new subject.
+        - /subjects/edit/<id> (GET, POST): Edit an existing subject.
+        - /subjects/delete/<id> (GET): Delete a subject.
+      dependencies:
+        - flask
+        - sqlalchemy
+
+  - admin_chapter:
+      description: Manages chapters within subjects.
+      routes:
+        - /chapters/<subject_id> (GET): List chapters under a subject.
+        - /chapters/create/<subject_id> (GET, POST): Create a new chapter.
+        - /chapters/edit/<id> (GET, POST): Edit an existing chapter.
+        - /chapters/delete/<id> (GET): Delete a chapter.
+      dependencies:
+        - flask
+        - sqlalchemy
+
+  - admin_question:
+      description: Manages questions for quizzes.
+      routes:
+        - /quiz/<quiz_id>/questions (GET): List all questions in a quiz.
+        - /quiz/<quiz_id>/questions/create (GET, POST): Create a new question.
+        - /questions/edit/<id> (GET, POST): Edit a question.
+        - /questions/delete/<id> (GET): Delete a question.
+      dependencies:
+        - flask
+        - sqlalchemy
+
+  - admin_quiz:
+      description: Manages quizzes within chapters.
+      routes:
+        - /quizzes/<chapter_id> (GET): List quizzes in a chapter.
+        - /quizzes/create/<chapter_id> (GET, POST): Create a quiz.
+        - /quizzes/edit/<id> (GET, POST): Edit a quiz.
+        - /quizzes/delete/<id> (GET): Delete a quiz.
+      dependencies:
+        - flask
+        - sqlalchemy
+        - datetime
+
+  - admin_search:
+      description: Provides search functionality for users, subjects, quizzes, and questions.
+      routes:
+        - /search (GET, POST): Search across users, subjects, quizzes, and questions.
+      dependencies:
+        - flask
+        - sqlalchemy
+
+  - admin_stats:
+      description: Displays statistics for quizzes, users, and scores.
+      routes:
+        - /admin/stats (GET): View admin statistics.
+      dependencies:
+        - flask
+        - sqlalchemy
+        - func (SQLAlchemy functions)
+
+  - admin_view:
+      description: Admin interface for viewing users.
+      routes:
+        - /admin/users (GET): View all users.
+      dependencies:
+        - flask
+        - flask_login
+        - sqlalchemy
+
+  - user_chapter:
+      description: Handles user access to subjects, chapters, and quizzes.
+      routes:
+        - /user-subjects (GET): View all subjects available to the user.
+        - /subjects/<subject_id>/chapters (GET): View chapters under a subject.
+        - /chapters/<chapter_id>/quizzes (GET): View quizzes under a chapter.
+        - /quiz/<quiz_id>/attempt/<q_index> (GET, POST): Attempt a quiz question.
+        - /quiz/<quiz_id>/submit (POST): Submit a quiz.
+        - /quiz/<quiz_id>/result (GET): View quiz result.
+        - /quiz/<quiz_id>/complete (GET): Quiz completion page.
+      dependencies:
+        - flask
+        - sqlalchemy
+        - flask_login
+        - datetime
+        - func (SQLAlchemy functions)
+
+  - user_stats:
+      description: Provides user performance statistics.
+      routes:
+        - /user/performance/<user_id> (GET): View user performance data.
+      dependencies:
+        - flask
+        - sqlalchemy
+
+  - API:
+      description: Provides API endpoints for retrieving subjects, chapters, quizzes, and scores.
+      routes:
+        - /api_test (GET): API test page.
+        - /api/subjects (GET): Retrieve all subjects.
+        - /api/chapters (GET): Retrieve all chapters.
+        - /api/chapters/<subject_id> (GET): Retrieve chapters by subject.
+        - /api/quizzes (GET): Retrieve all quizzes.
+        - /api/quizzes/<chapter_id> (GET): Retrieve quizzes by chapter.
+        - /api/scores (GET): Retrieve all scores.
+        - /api/scores/user/<user_id> (GET): Retrieve scores by user.
+      dependencies:
+        - flask
+        - sqlalchemy
+  - user_search:
+      description: Enables users to search for subjects and quizzes.
+      routes:
+        - /user/search (GET, POST): Search for subjects and quizzes.
+      dependencies:
+        - flask
+        - flask_login
+        - sqlalchemy
