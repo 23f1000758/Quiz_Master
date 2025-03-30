@@ -49,7 +49,9 @@ class Quiz(db.Model):
     duration = db.Column(db.Integer) 
 
     chapter = db.relationship("Chapter", backref=db.backref("quizzes", lazy=True))
-
+    # quizzes = db.relationship(
+    #     "Quiz", backref="chapter", cascade="all, delete-orphan"
+    # )
     def __repr__(self):
         return f"<Quiz {self.name}>"
 

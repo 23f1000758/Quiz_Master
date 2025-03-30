@@ -38,7 +38,7 @@ def create_question(quiz_id):
         db.session.add(question)
         db.session.commit()  # To generate question.id
 
-        # Now add options
+        
         option_objects = []
         for text in options_text:
             if text.strip():
@@ -48,7 +48,7 @@ def create_question(quiz_id):
 
         db.session.commit()
 
-        # Now update the question's correct_option_id
+        
         if 1 <= correct_option_number <= len(option_objects):
             question.correct_option_id = option_objects[correct_option_number - 1].id
             db.session.commit()

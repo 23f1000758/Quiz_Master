@@ -20,7 +20,7 @@ if __name__ == "__main__":
     server.watch("static/**/*.js", notify_reload)
 
     server.serve(
-        port=5000,
+        port=5500,
         host="127.0.0.1",
         debug=True,
         open_url_delay=True,
