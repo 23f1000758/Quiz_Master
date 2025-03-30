@@ -40,17 +40,10 @@ python auto_reload.py
 Or create your own account by signing up.
 
 ### For Admins:
-- Adminname: `admin5678`  
-- Password: `admin@pass`
+- Adminname: `admin@example.com`  
+- Password: `adminpass`
 
-Or create an admin account using an API POST request at `/admin/signup` with the following body:
-```json
-{
-    "name": "admin",
-    "email": "admin@example.com",
-    "password": "admin@pass"
-}
-```
+
 
 ## Directory Structure
 
